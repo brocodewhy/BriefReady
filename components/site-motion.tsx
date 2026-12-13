@@ -62,7 +62,6 @@ export function SiteMotion() {
 
     const isFinePointer = window.matchMedia('(pointer: fine)').matches
     const magneticItems = Array.from(document.querySelectorAll<HTMLElement>('[data-magnetic]'))
-    const tiltItems = Array.from(document.querySelectorAll<HTMLElement>('[data-tilt]'))
     const cleanups: (() => void)[] = []
 
     if (isFinePointer) {
@@ -78,23 +77,6 @@ export function SiteMotion() {
           item.style.transform = 'translate3d(0, 0, 0) scale(1)'
         }
 
-        item.addEventListener('pointermove', move)
-        item.addEventListener('pointerleave', reset)
-        cleanups.push(() => {
-          item.removeEventListener('pointermove', move)
-          item.removeEventListener('pointerleave', reset)
-          item.style.transform = ''
-        })
-      })
-
-      tiltItems.forEach((item) => {
-        const move = (event: PointerEvent) => {
-          const rect = item.getBoundingClientRect()
-          const x = (event.clientX - rect.left) / rect.width - 0.5
-          const y = (event.clientY - rect.top) / rect.height - 0.5
-          item.style.transform = `perspective(1000px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateZ(8px)`
-        }
-        const reset = () => { item.style.transform = '' }
         item.addEventListener('pointermove', move)
         item.addEventListener('pointerleave', reset)
         cleanups.push(() => {

@@ -11,7 +11,6 @@ import {
   SquarePen,
 } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { HeroBriefPreview } from '@/components/hero-brief-preview'
 import {
   MarkerArrow,
@@ -157,19 +156,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="relative lg:col-span-6">
-              <div className="hero-3d-scene pointer-events-none absolute -inset-x-12 -inset-y-10 hidden lg:block" aria-hidden="true">
-                <span className="hero-orbit hero-orbit-one" />
-                <span className="hero-orbit hero-orbit-two" />
-                <span className="hero-cube hero-cube-one" />
-                <span className="hero-sphere hero-sphere-one" />
-              </div>
-              <div className="relative z-10" data-tilt>
-                <HeroBriefPreview />
-              </div>
-              <div className="hero-mascot-wrap pointer-events-none relative z-20 -mt-8 ml-auto w-[73%] max-w-[430px] sm:-mt-14 lg:-mt-24" aria-hidden="true">
-                <Image src="/illustrations/briefready-mascot.png" alt="" width={1408} height={1088} priority className="hero-mascot h-auto w-full" />
-              </div>
+            <div className="lg:col-span-6">
+              <HeroBriefPreview />
             </div>
           </div>
         </div>
