@@ -1,12 +1,13 @@
 'use client'
 
 import { Info } from 'lucide-react'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { RequestPanel } from '@/components/request-panel'
 import { ResultsPanel, type AnalysisStatus } from '@/components/results-panel'
 import { analyseRequest } from '@/lib/analysis'
 import { mockRequest } from '@/lib/mock'
 import type { AnalysisResult } from '@/lib/schema'
+import { AnalysisLoadingOverlay } from '@/components/analysis-loading-overlay'
 
 export function BriefReadyApp() {
   const [requestText, setRequestText] = useState(mockRequest)
@@ -14,28 +15,60 @@ export function BriefReadyApp() {
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [activeQuote, setActiveQuote] = useState<string | null>(null)
+  const [progress, setProgress] = useState(0)
+  const [progressStage, setProgressStage] = useState('Brief received')
   const [analysisId, setAnalysisId] = useState(0)
   const latestRun = useRef(0)
+  const isRunning = useRef(false)
+  const mounted = useRef(true)
+  const lastProgress = useRef(0)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      latestRun.current += 1
+    }
+  }, [])
 
   const runAnalysis = useCallback(async () => {
+    if (isRunning.current) return
+    isRunning.current = true
     const runId = ++latestRun.current
+    lastProgress.current = 5
     setStatus('loading')
+    setProgress(5)
+    setProgressStage('Preparing brief')
     setError(null)
     try {
-      const next = await analyseRequest(requestText)
-      if (runId !== latestRun.current) return
+      const next = await analyseRequest(requestText, (update) => {
+        if (runId !== latestRun.current || !mounted.current) return
+        const nextProgress = Math.max(lastProgress.current, Math.min(99, update.progress))
+        lastProgress.current = nextProgress
+        setProgress(nextProgress)
+        setProgressStage(update.stage)
+      })
+      if (runId !== latestRun.current || !mounted.current) return
       setResult(next)
+      lastProgress.current = 100
+      setProgress(100)
+      setProgressStage('Analysis complete')
       setAnalysisId(runId)
       setStatus('success')
+      isRunning.current = false
     } catch (err) {
-      if (runId !== latestRun.current) return
+      if (runId !== latestRun.current || !mounted.current) return
       setError(err instanceof Error ? err.message : 'Something went wrong while analysing the request.')
       setStatus('error')
+      isRunning.current = false
     }
   }, [requestText])
 
   return (
     <div className="flex flex-col bg-transparent">
+      {(status === 'loading' || status === 'success' || status === 'error') && (
+        <AnalysisLoadingOverlay status={status} progress={progress} stage={progressStage} />
+      )}
       <header className="border-b border-dark-outline bg-dark-surface/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1152px] flex-col gap-4 px-6 py-8 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1">

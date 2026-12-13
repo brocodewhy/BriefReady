@@ -67,90 +67,93 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
 ]
 
 function StepIllustration({ stepIndex, active }: { stepIndex: number; active: boolean }) {
+  const visualClass = cn('workflow-step-visual h-10 w-20', active && 'is-active')
+
   if (stepIndex === 0) {
     return (
-      <svg viewBox="0 0 64 28" fill="none" className="h-6 w-14 text-dark-accent" aria-hidden="true">
-        <rect x="2" y="4" width="60" height="20" rx="5" className="fill-primary-container/70 stroke-dark-accent/40" strokeWidth="1.2" />
-        <line x1="9" y1="11" x2="40" y2="11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={active ? 'opacity-100' : 'opacity-60'} />
-        <line x1="9" y1="17" x2="29" y2="17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+      <svg viewBox="0 0 96 44" fill="none" className={visualClass} aria-hidden="true">
+        <ellipse cx="48" cy="38" rx="34" ry="3" fill="currentColor" opacity="0.08" />
+        <g className="workflow-paper-back">
+          <rect x="27" y="7" width="44" height="30" rx="4" className="fill-surface stroke-outline-strong" strokeWidth="1" transform="rotate(5 49 22)" />
+        </g>
+        <g className="workflow-paper-front">
+          <rect x="25" y="5" width="44" height="32" rx="4" className="fill-primary-container/80 stroke-dark-accent/55" strokeWidth="1.2" />
+          <path d="M 58 5 L 69 16 L 58 16 Z" className="fill-dark-accent/12 stroke-dark-accent/30" />
+          <path className="workflow-text-line workflow-text-line-one" d="M 33 15 H 55" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path className="workflow-text-line workflow-text-line-two" d="M 33 21 H 60" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.72" />
+          <path className="workflow-text-line workflow-text-line-three" d="M 33 27 H 51" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.48" />
+        </g>
       </svg>
     )
   }
+
   if (stepIndex === 1) {
     return (
-      <svg viewBox="0 0 64 28" fill="none" className="h-6 w-14 text-dark-accent" aria-hidden="true">
-        <circle cx="14" cy="14" r="6" stroke="currentColor" strokeWidth="1.8" strokeDasharray="3 2" className={active ? 'animate-[spin_8s_linear_infinite]' : ''} style={{ transformOrigin: '14px 14px' }} />
-        <path d="M 24 14 L 56 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="4 4" />
-        <circle cx="56" cy="14" r="3" fill="currentColor" />
+      <svg viewBox="0 0 96 44" fill="none" className={visualClass} aria-hidden="true">
+        <ellipse cx="48" cy="38" rx="34" ry="3" fill="currentColor" opacity="0.08" />
+        <rect x="20" y="8" width="56" height="28" rx="5" className="fill-surface stroke-primary/35" strokeWidth="1.2" />
+        <path d="M 28 17 H 45 M 28 23 H 57 M 28 29 H 39" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.48" />
+        <rect className="workflow-scan-beam" x="48" y="10" width="8" height="24" rx="3" fill="#14B8A6" opacity="0.28" />
+        <circle cx="68" cy="16" r="2.5" fill="#14B8A6" className="workflow-node workflow-node-one" />
+        <circle cx="72" cy="28" r="2.5" fill="#14B8A6" className="workflow-node workflow-node-two" />
+        <path d="M 68 16 C 64 20, 62 24, 72 28" stroke="#14B8A6" strokeWidth="1" strokeDasharray="2 3" opacity="0.7" />
       </svg>
     )
   }
+
   if (stepIndex === 2) {
     return (
-      <svg viewBox="0 0 64 28" fill="none" className="h-6 w-14" aria-hidden="true">
-        <rect
-          x="4"
-          y="7"
-          width="15"
-          height="14"
-          rx="4"
-          className="fill-status-confirmed-surface stroke-status-confirmed"
-          strokeWidth="1.2"
-          style={{
-            transform: active ? 'translateY(-2px)' : 'translateY(0)',
-            transition: 'transform 320ms ease',
-          }}
-        />
-        <rect
-          x="24"
-          y="7"
-          width="15"
-          height="14"
-          rx="4"
-          className="fill-status-unclear-surface stroke-status-unclear"
-          strokeWidth="1.2"
-          style={{
-            transform: active ? 'translateY(1px)' : 'translateY(0)',
-            transition: 'transform 320ms ease 80ms',
-          }}
-        />
-        <rect
-          x="44"
-          y="7"
-          width="15"
-          height="14"
-          rx="4"
-          className="fill-status-missing-surface stroke-status-missing"
-          strokeWidth="1.2"
-          style={{
-            transform: active ? 'translateY(-2px)' : 'translateY(0)',
-            transition: 'transform 320ms ease 160ms',
-          }}
-        />
+      <svg viewBox="0 0 96 44" fill="none" className={visualClass} aria-hidden="true">
+        <ellipse cx="48" cy="38" rx="36" ry="3" fill="currentColor" opacity="0.08" />
+        <g className="workflow-category workflow-category-confirmed">
+          <rect x="12" y="11" width="21" height="22" rx="5" className="fill-status-confirmed-surface stroke-status-confirmed" strokeWidth="1.2" />
+          <path d="M 18 22 L 21.5 25.5 L 27 19.5" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        <g className="workflow-category workflow-category-unclear">
+          <rect x="38" y="7" width="21" height="26" rx="5" className="fill-status-unclear-surface stroke-status-unclear" strokeWidth="1.2" />
+          <path d="M 48.5 15 C 52 15, 53 19, 48.5 21.5 C 47 22.5, 47 24, 47 24.5 M 47 27.5 H 47.01" stroke="#D97706" strokeWidth="1.8" strokeLinecap="round" />
+        </g>
+        <g className="workflow-category workflow-category-missing">
+          <rect x="64" y="11" width="21" height="22" rx="5" className="fill-status-missing-surface stroke-status-missing" strokeWidth="1.2" />
+          <circle cx="74.5" cy="22" r="5.5" stroke="#DC2626" strokeWidth="1.2" strokeDasharray="2 2" />
+        </g>
       </svg>
     )
   }
+
   if (stepIndex === 3) {
     return (
-      <svg viewBox="0 0 64 28" fill="none" className="h-6 w-14 text-status-confirmed" aria-hidden="true">
-        <rect x="3" y="5" width="38" height="18" rx="4" className="fill-status-confirmed-surface stroke-status-confirmed/50" strokeWidth="1.2" />
-        <path d="M 10 14 L 33 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-        <circle cx="50" cy="14" r="8" className="fill-status-confirmed-surface stroke-status-confirmed" strokeWidth="1.5" />
-        <path d="M 46.5 14 L 49 16.5 L 54 11.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <svg viewBox="0 0 96 44" fill="none" className={visualClass} aria-hidden="true">
+        <ellipse cx="48" cy="38" rx="34" ry="3" fill="currentColor" opacity="0.08" />
+        <g className="workflow-verify-document">
+          <rect x="17" y="7" width="49" height="31" rx="5" className="fill-surface stroke-primary/30" strokeWidth="1.2" />
+          <path d="M 25 16 H 57 M 25 22 H 49 M 25 28 H 54" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.46" />
+          <rect className="workflow-verify-highlight" x="24" y="19" width="28" height="6" rx="3" fill="#FDE68A" opacity="0.72" />
+          <rect className="workflow-scan-beam workflow-verify-beam" x="34" y="9" width="5" height="27" rx="2" fill="#14B8A6" opacity="0.35" />
+        </g>
+        <g className="workflow-verify-check">
+          <circle cx="73" cy="23" r="11" className="fill-status-confirmed-surface stroke-status-confirmed" strokeWidth="1.4" />
+          <path d="M 68 23 L 71.5 26.5 L 78.5 18.5" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       </svg>
     )
   }
+
   return (
-    <div className="relative flex items-center gap-1.5">
-      <MarkerCheck tone="green" className="size-6" />
-      <span
-        className={cn(
-          'inline-block size-2 rounded-full bg-status-confirmed transition-transform duration-500',
-          active ? 'scale-125 opacity-100' : 'scale-75 opacity-40',
-        )}
-        aria-hidden="true"
-      />
-    </div>
+    <svg viewBox="0 0 96 44" fill="none" className={visualClass} aria-hidden="true">
+      <ellipse cx="48" cy="38" rx="34" ry="3" fill="currentColor" opacity="0.08" />
+      <g className="workflow-final-document">
+        <rect x="25" y="5" width="48" height="34" rx="5" className="fill-surface stroke-status-confirmed/45" strokeWidth="1.2" />
+        <path d="M 33 14 H 56 M 33 19 H 64 M 33 24 H 58" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.42" />
+        <rect x="33" y="29" width="5" height="5" rx="1.5" className="fill-status-confirmed-surface stroke-status-confirmed" />
+        <rect x="33" y="29" width="5" height="5" rx="1.5" className="workflow-checklist-fill" fill="#22C55E" />
+        <path d="M 43 31.5 H 61" stroke="#15803D" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+      <g className="workflow-final-check">
+        <circle cx="73" cy="11" r="8" className="fill-status-confirmed-surface stroke-status-confirmed" strokeWidth="1.2" />
+        <path d="M 69 11 L 72 14 L 77.5 7.5" stroke="#15803D" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </svg>
   )
 }
 
@@ -321,17 +324,40 @@ export function WorkflowTimeline({
             return (
               <li
                 key={step.title}
+                data-workflow-step
+                role="button"
+                tabIndex={0}
+                aria-pressed={isActive}
+                aria-label={`Step ${step.number}: ${step.title}`}
                 ref={(el) => {
                   stepRefs.current[index] = el
                 }}
                 onMouseEnter={() => setActiveStep(index)}
+                onMouseMove={(event) => {
+                  if (!window.matchMedia('(pointer: fine)').matches) return
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  const x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)
+                  const y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)
+                  event.currentTarget.style.transform = `perspective(700px) translateY(-4px) scale(1.015) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg)`
+                }}
+                onMouseLeave={(event) => {
+                  event.currentTarget.style.transform = stepTransform
+                }}
+                onFocus={() => setActiveStep(index)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setActiveStep(index)
+                  }
+                }}
                 onClick={() => setActiveStep(index)}
                 className={cn(
-                  'group relative flex cursor-pointer flex-col justify-between gap-4 rounded-2xl border p-5 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                  'workflow-step-card group relative flex cursor-pointer flex-col justify-between gap-4 rounded-2xl border p-5 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   isActive
                     ? 'border-dark-accent/60 bg-surface shadow-[0_18px_40px_-20px_rgba(20,184,166,0.38)] ring-1 ring-dark-accent/25'
                     : 'border-outline bg-surface/95 card-shadow hover:border-dark-accent/40',
                   isCompleteStep && isRevealed && isActive && 'ring-2 ring-status-confirmed/35',
+                  index < activeStep && 'workflow-step-complete',
                 )}
                 style={{
                   opacity: isRevealed ? 1 : 0,

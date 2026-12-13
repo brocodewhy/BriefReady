@@ -4,7 +4,15 @@ export const MAX_REQUEST_LENGTH = 5000
 const MIN_REQUEST_LENGTH = 20
 const TBC = 'To be confirmed'
 
-export async function analyseRequest(text: string): Promise<AnalysisResult> {
+export type AnalysisProgress = {
+  progress: number
+  stage: string
+}
+
+export async function analyseRequest(
+  text: string,
+  onProgress?: (update: AnalysisProgress) => void,
+): Promise<AnalysisResult> {
   if (text.trim().length < MIN_REQUEST_LENGTH) {
     throw new Error(
       `The request is too short to analyse. Paste at least ${MIN_REQUEST_LENGTH} characters of the client's message.`,
@@ -15,11 +23,56 @@ export async function analyseRequest(text: string): Promise<AnalysisResult> {
   try {
     res = await fetch('/api/analyze', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream, application/json',
+      },
       body: JSON.stringify({ request: text }),
     })
   } catch {
     throw new Error('Could not reach the server. Check your connection and retry.')
+  }
+
+  const contentType = res.headers.get('content-type') ?? ''
+
+  if (contentType.includes('text/event-stream') && res.body) {
+    const reader = res.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+
+    while (true) {
+      const { value, done } = await reader.read()
+      buffer += decoder.decode(value, { stream: !done })
+
+      const messages = buffer.split('\n\n')
+      buffer = messages.pop() ?? ''
+
+      for (const message of messages) {
+        const line = message.split('\n').find((item) => item.startsWith('data: '))
+        if (!line) continue
+
+        const event = JSON.parse(line.slice(6)) as {
+          type: 'progress' | 'result' | 'error'
+          progress?: number
+          stage?: string
+          result?: AnalysisResult
+          error?: string
+        }
+
+        if (event.type === 'progress') {
+          onProgress?.({ progress: event.progress ?? 0, stage: event.stage ?? 'Processing' })
+        } else if (event.type === 'result') {
+          onProgress?.({ progress: 100, stage: 'Analysis complete' })
+          return event.result as AnalysisResult
+        } else if (event.type === 'error') {
+          throw new Error(event.error ?? 'Something went wrong while analysing the request.')
+        }
+      }
+
+      if (done) break
+    }
+
+    throw new Error('The analysis connection ended before a result was returned.')
   }
 
   const data = await res.json().catch(() => null)

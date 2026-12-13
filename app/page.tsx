@@ -197,6 +197,8 @@ export default function HomePage() {
             {/* Card 01: What the client says */}
             <article
               data-reveal
+              data-tilt="4"
+              data-depth="0.02"
               className="group relative flex h-full flex-col justify-between gap-6 rounded-2xl border border-status-unclear/25 bg-surface p-7 card-shadow transition-all duration-300 hover:-translate-y-1.5 hover:-rotate-[0.35deg]"
               style={{ ['--reveal-delay' as string]: '40ms' }}
             >
@@ -249,6 +251,8 @@ export default function HomePage() {
             {/* Card 02: What is still missing */}
             <article
               data-reveal
+              data-tilt="4"
+              data-depth="0.02"
               className="group relative flex h-full flex-col justify-between gap-6 rounded-2xl border border-status-missing/25 bg-surface p-7 card-shadow transition-all duration-300 hover:-translate-y-1.5 hover:rotate-[0.35deg]"
               style={{ ['--reveal-delay' as string]: '140ms' }}
             >

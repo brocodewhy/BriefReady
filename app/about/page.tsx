@@ -89,6 +89,10 @@ export default function AboutPage() {
             {TEAM.map((member, index) => (
               <li
                 key={member.name}
+                data-reveal
+                data-tilt="3"
+                data-depth="0.015"
+                style={{ ['--reveal-delay' as string]: `${index * 80}ms` }}
                 className="glass-surface flex h-full flex-col gap-4 rounded-2xl border border-outline bg-surface p-6 card-shadow transition-transform duration-200 hover:-translate-y-1"
               >
                 <div className="flex items-center gap-4">

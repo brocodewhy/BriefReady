@@ -19,13 +19,13 @@ export function HeroBriefPreview() {
         <MarkerCheck tone="teal" className="size-4" />
       </div>
 
-      <article className="glass-surface flex flex-col gap-4 rounded-2xl border border-dark-outline bg-dark-surface p-6 dark-card-shadow transition-transform duration-300 hover:-translate-y-1">
+      <article data-tilt="3.5" data-depth="0.035" className="glass-surface flex flex-col gap-4 rounded-2xl border border-dark-outline bg-dark-surface p-6 dark-card-shadow transition-transform duration-300 hover:-translate-y-1">
         <header className="flex items-center justify-between gap-4 border-b border-dark-outline pb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="size-5 text-dark-accent" aria-hidden="true" />
             <h2 className="font-display text-title-md font-bold tracking-tight text-dark-heading">Brief preview</h2>
           </div>
-          <span className="rounded-full border border-dark-accent/25 bg-primary-container px-2.5 py-0.5 font-body text-label-sm font-bold text-primary">
+          <span data-float="" style={{ ['--float-duration' as string]: '5.8s', ['--float-y' as string]: '-3px' }} className="rounded-full border border-dark-accent/25 bg-primary-container px-2.5 py-0.5 font-body text-label-sm font-bold text-primary">
             Sample classification
           </span>
         </header>

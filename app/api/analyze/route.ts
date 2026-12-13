@@ -32,6 +32,30 @@ async function askModel(request: string): Promise<string> {
   return res.choices[0]?.message?.content ?? "";
 }
 
+async function* askModelStream(request: string): AsyncGenerator<string> {
+  const stream = await getClient().chat.completions.create({
+    model: "openai/gpt-oss-20b",
+    temperature: 0,
+    stream: true,
+    messages: [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: `Client request:\n"""\n${request}\n"""` },
+    ],
+  });
+
+  let receivedFirstChunk = false;
+  for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content;
+    if (typeof content === "string" && content.length > 0) {
+      if (!receivedFirstChunk) {
+        receivedFirstChunk = true;
+        yield "__FIRST_CHUNK__";
+      }
+      yield content;
+    }
+  }
+}
+
 export async function POST(req: Request) {
   // 1. Read and check the input.
   let request: string;
@@ -57,6 +81,85 @@ export async function POST(req: Request) {
       { error: "Analysis is not configured: GROQ_API_KEY is missing from the server environment." },
       { status: 503 }
     );
+  }
+
+  const wantsProgress = req.headers.get("accept")?.includes("text/event-stream")
+
+  if (wantsProgress) {
+    const encoder = new TextEncoder()
+    let requestClosed = false
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (event: Record<string, unknown>) => {
+          if (requestClosed) return
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`))
+        }
+
+        send({ type: "progress", progress: 10, stage: "Brief received" })
+        send({ type: "progress", progress: 20, stage: "AI analysis started" })
+
+        try {
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            let raw = ""
+            let firstChunkSeen = false
+
+            try {
+              for await (const piece of askModelStream(request)) {
+                if (piece === "__FIRST_CHUNK__") {
+                  if (!firstChunkSeen) {
+                    firstChunkSeen = true
+                    send({ type: "progress", progress: 45, stage: "Requirements extracting" })
+                  }
+                } else {
+                  raw += piece
+                }
+              }
+
+              send({ type: "progress", progress: 65, stage: "Model response complete" })
+
+              try {
+                const parsed = AnalysisResultSchema.parse(extractJson(raw))
+                send({ type: "progress", progress: 80, stage: "Result parsed" })
+
+                const verified = verifyEvidence(request, parsed)
+                send({ type: "progress", progress: 90, stage: "Quotes verified" })
+                send({ type: "result", result: verified, progress: 100 })
+                controller.close()
+                return
+              } catch {
+                if (attempt === 2) {
+                  send({ type: "error", error: "The AI returned an unusable answer. Please try again." })
+                  controller.close()
+                  return
+                }
+                send({ type: "progress", progress: 55, stage: "Retrying analysis" })
+              }
+            } catch (err) {
+              const error = err instanceof OpenAI.APIError && err.status === 429
+                ? "Rate limit reached. Please wait a moment and retry."
+                : "The AI service is unavailable right now."
+              send({ type: "error", error })
+              controller.close()
+              return
+            }
+          }
+        } finally {
+          requestClosed = true
+        }
+      },
+      cancel() {
+        requestClosed = true
+      },
+    })
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+      },
+    })
   }
 
   try {

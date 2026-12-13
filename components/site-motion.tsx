@@ -12,6 +12,7 @@ export function SiteMotion() {
     let activeStack = false
     const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-stack-card]'))
     const parallaxItems = Array.from(document.querySelectorAll<HTMLElement>('[data-parallax]'))
+    const depthItems = Array.from(document.querySelectorAll<HTMLElement>('[data-depth]'))
     let rafId = 0
 
     const updateScrollEffects = () => {
@@ -35,6 +36,21 @@ export function SiteMotion() {
           const centerOffset = rect.top + rect.height / 2 - viewportH / 2
           const translateY = Math.max(-24, Math.min(24, centerOffset * speed))
           item.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`
+        })
+      }
+
+      if (depthItems.length) {
+        const viewportH = window.innerHeight || 800
+        depthItems.forEach((item) => {
+          const amount = parseFloat(item.dataset.depth || '0.035')
+          const rect = item.getBoundingClientRect()
+          if (rect.bottom < -160 || rect.top > viewportH + 160) return
+          const centerOffset = rect.top + rect.height / 2 - viewportH / 2
+          const normalized = Math.max(-1, Math.min(1, centerOffset / (viewportH * 0.72)))
+          const translateY = Math.max(-18, Math.min(18, normalized * amount * viewportH))
+          const scale = 1 - Math.abs(normalized) * 0.008
+          item.style.setProperty('--depth-y', `${translateY.toFixed(1)}px`)
+          item.style.setProperty('--depth-scale', scale.toFixed(4))
         })
       }
     }
@@ -65,6 +81,36 @@ export function SiteMotion() {
     const cleanups: (() => void)[] = []
 
     if (isFinePointer) {
+      const tiltItems = Array.from(document.querySelectorAll<HTMLElement>('[data-tilt]'))
+
+      tiltItems.forEach((item) => {
+        const intensity = Math.max(2, Math.min(8, parseFloat(item.dataset.tilt || '4')))
+        const move = (event: PointerEvent) => {
+          if (event.pointerType === 'touch') return
+          const rect = item.getBoundingClientRect()
+          const x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)
+          const y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2)
+          item.style.setProperty('--tilt-x', `${(-y * intensity).toFixed(2)}deg`)
+          item.style.setProperty('--tilt-y', `${(x * intensity).toFixed(2)}deg`)
+          item.style.setProperty('--tilt-lift', '-5px')
+        }
+        const reset = () => {
+          item.style.setProperty('--tilt-x', '0deg')
+          item.style.setProperty('--tilt-y', '0deg')
+          item.style.setProperty('--tilt-lift', '0px')
+        }
+
+        item.addEventListener('pointermove', move)
+        item.addEventListener('pointerleave', reset)
+        cleanups.push(() => {
+          item.removeEventListener('pointermove', move)
+          item.removeEventListener('pointerleave', reset)
+          item.style.removeProperty('--tilt-x')
+          item.style.removeProperty('--tilt-y')
+          item.style.removeProperty('--tilt-lift')
+        })
+      })
+
       magneticItems.forEach((item) => {
         const move = (event: PointerEvent) => {
           if (event.pointerType === 'touch') return

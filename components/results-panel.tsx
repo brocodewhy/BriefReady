@@ -294,17 +294,9 @@ function EmptyState() {
 
 function ResultsSkeleton() {
   return (
-    <article role="status" aria-label="Loading skeleton state" className="flex flex-col gap-4 rounded-2xl border border-outline bg-surface p-6 card-shadow">
+    <article role="status" aria-label="Analysis in progress" className="invisible flex flex-col gap-4 rounded-2xl border border-outline bg-surface p-6 card-shadow">
       <span className="sr-only">Analysing request…</span>
       <h2 id="results-heading" className="sr-only">Analysis</h2>
-      <div className="flex items-center justify-between gap-4">
-        <span className="font-title text-title-md text-on-surface-muted">Loading skeleton state</span>
-        <span className="h-6 w-24 rounded-full bg-outline animate-pulse" aria-hidden="true" />
-      </div>
-      <div className="flex flex-col gap-2" aria-hidden="true">
-        <div className="h-5 w-3/4 animate-pulse rounded bg-outline" />
-        <div className="h-5 w-1/2 animate-pulse rounded bg-outline" />
-      </div>
     </article>
   )
 }

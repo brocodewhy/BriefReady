@@ -155,6 +155,8 @@ export default function HowItWorksPage() {
               return (
                 <li
                   key={safeguard.text}
+                  data-tilt="3"
+                  data-depth="0.012"
                   className="glass-surface flex h-full items-start gap-4 rounded-2xl border border-outline bg-surface p-6 card-shadow transition-transform duration-200 hover:-translate-y-1"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-container text-primary">

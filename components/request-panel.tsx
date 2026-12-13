@@ -1,6 +1,6 @@
 'use client'
 
-import { Eraser, FileText, LoaderCircle, ScanSearch } from 'lucide-react'
+import { Eraser, FileText, ScanSearch } from 'lucide-react'
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { MAX_REQUEST_LENGTH } from '@/lib/analysis'
@@ -168,7 +168,7 @@ export function RequestPanel({ value, onChange, onAnalyse, isLoading, activeQuot
           >
             {isLoading ? (
               <>
-                <LoaderCircle className="animate-spin" aria-hidden="true" />
+                <span className="analysis-button-dots" aria-hidden="true"><i /><i /><i /></span>
                 Analysing…
               </>
             ) : (
